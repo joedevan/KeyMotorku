@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0B192C">
+  <title>Verifikasi Google - KeyMotorku</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background-color: #0B192C;
+      background-image: radial-gradient(circle at top, #132C4E 0%, #0B192C 72%);
+      color: #F8FAFC;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(17, 34, 64, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .step-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7DD3FC;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .auth-title {
+      margin-top: 12px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #F8FAFC;
+    }
+
+    .auth-desc {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #94A3B8;
+      line-height: 1.55;
+    }
+
+    .status-box {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .status-box.info {
+      display: block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7DD3FC;
+    }
+
+    .status-box.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #FCA5A5;
+    }
+
+    .google-btn-holder {
+      margin-top: 22px;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .privacy-note {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 11.5px;
+      color: #94A3B8;
+      line-height: 1.5;
+    }
+
+    .btn-back-link {
+      margin-top: 14px;
+      background: none;
+      border: none;
+      color: #7DD3FC;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Loading Overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 15, 29, 0.84);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loading-card {
+      background: #112240;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      border-radius: 16px;
+      padding: 22px 24px;
+      min-width: 230px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .spinner-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 4px solid rgba(56, 189, 248, 0.2);
+      border-top-color: #38BDF8;
+      animation: spinRing 0.8s linear infinite;
+    }
+
+    .loading-text {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #F8FAFC;
+    }
+
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-card">
+      <div class="spinner-ring"></div>
+      <div class="loading-text" id="loadingText">Memverifikasi akun Google...</div>
+    </div>
+  </div>
+
+  <main class="auth-card">
+    <span class="step-badge">Langkah 1 dari 2</span>
+    <h1 class="auth-title">Masuk dengan Google</h1>
+    <p class="auth-desc">
+      Gunakan akun Gmail yang aktif di HP Anda sebagai identitas resmi di <b>KeyMotorku</b>. Selanjutnya Anda cukup menyiapkan password khusus aplikasi.
+    </p>
+
+    <div class="status-box" id="statusBox"></div>
+
+    <div class="google-btn-holder" id="googleBtnContainer">
+      <span style="font-size:12px; color:#94A3B8;">Memuat tombol Google...</span>
+    </div>
+
+    <div class="privacy-note">
+      Hanya alamat Gmail &amp; nama akun yang digunakan sebagai username otomatis Anda.
+    </div>
+
+    <button type="button" class="btn-back-link" id="btnKembaliDisclaimer">
+      Baca Ulang Informasi &amp; Perizinan
+    </button>
+  </main>
+
+  <script src="./config.js"></script>
+  <script>
+    // Cek sesi aktif atau belum setuju disclaimer
+    try {
+      const existing = JSON.parse(localStorage.getItem('km_session') || 'null');
+      if (existing && existing.email) {
+        window.location.replace('./screenhomeutama.html');
+      }
+    } catch (e) {}
+
+    if (localStorage.getItem('km_disclaimer_ok') !== 'true') {
+      window.location.replace('./disclaimer.html');
+    }
+
+    const statusBox = document.getElementById('statusBox');
+    const googleBtnContainer = document.getElementById('googleBtnContainer');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const loadingText = document.getElementById('loadingText');
+
+    function setStatus(msg, type) {
+      if (!msg) {
+        statusBox.className = 'status-box';
+        statusBox.textContent = '';
+        return;
+      }
+      statusBox.className = 'status-box ' + type;
+      statusBox.textContent = msg;
+    }
+
+    function showLoading(msg) {
+      loadingText.textContent = msg || 'Memverifikasi...';
+      loadingOverlay.classList.add('active');
+    }
+
+    function hideLoading() {
+      loadingOverlay.classList.remove('active');
+    }
+
+    async function handleGoogleCredentialResponse(response) {
+      const idToken = response && response.credential ? response.credential : '';
+      if (!idToken) {
+        setStatus('Gagal menerima token dari Google. Silakan coba lagi.', 'error');
+        return;
+      }
+
+      if (typeof KM_CONFIG === 'undefined' || !KM_CONFIG.API_URL || KM_CONFIG.API_URL.indexOf('TEMPEL_') !== -1) {
+        setStatus('URL Web App Apps Script di config.js belum diisi.', 'error');
+        return;
+      }
+
+      setStatus('', '');
+      showLoading('Memverifikasi akun Gmail...');
+
+      try {
+        const fetchRes = await fetch(KM_CONFIG.API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'verify_google',
+            id_token: idToken
+          })
+        });
+
+        if (!fetchRes.ok) {
+          throw new Error('Server error (' + fetchRes.status + ')');
+        }
+
+        const res = await fetchRes.json();
+        if (res.status !== 'success' || !res.user || !res.user.email) {
+          throw new Error(res.message || 'Verifikasi Google gagal.');
+        }
+
+        // Simpan data sementara ke sessionStorage untuk langkah 2 (Password Aplikasi)
+        sessionStorage.setItem('km_pending_auth', JSON.stringify({
+          id_token: idToken,
+          is_registered: Boolean(res.is_registered),
+          email: res.user.email,
+          name: res.user.name || '',
+          picture: res.user.picture || ''
+        }));
+
+        window.location.href = './auth-password.html';
+      } catch (err) {
+        hideLoading();
+        setStatus('Verifikasi gagal: ' + err.message, 'error');
+      }
+    }
+
+    function initGoogleButton() {
+      if (
+        typeof KM_CONFIG === 'undefined' ||
+        !KM_CONFIG.GOOGLE_CLIENT_ID ||
+        KM_CONFIG.GOOGLE_CLIENT_ID.indexOf('TEMPEL_') !== -1
+      ) {
+        googleBtnContainer.innerHTML = '';
+        setStatus('GOOGLE_CLIENT_ID di config.js belum diisi. Buat OAuth Client ID di Google Cloud Console terlebih dahulu.', 'error');
+        return;
+      }
+
+      if (window.google && google.accounts && google.accounts.id) {
+        googleBtnContainer.innerHTML = '';
+        google.accounts.id.initialize({
+          client_id: KM_CONFIG.GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredentialResponse,
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+
+        google.accounts.id.renderButton(googleBtnContainer, {
+          theme: 'outline',
+          size: 'large',
+          shape: 'pill',
+          text: 'continue_with',
+          locale: 'id',
+          width: 280
+        });
+      } else {
+        setTimeout(initGoogleButton, 250);
+      }
+    }
+
+    document.getElementById('btnKembaliDisclaimer').addEventListener('click', function () {
+      window.location.href = './disclaimer.html';
+    });
+
+    initGoogleButton();
+  </script>
+
+</body>
+</html>
