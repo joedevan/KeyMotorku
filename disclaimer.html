@@ -33,6 +33,98 @@
       overflow: hidden;
     }
 
+    /* Pop-up Mulai di Tengah Layar */
+    .start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(6, 15, 29, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .start-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-modal {
+      width: 100%;
+      max-width: 320px;
+      background: linear-gradient(160deg, #132C4E 0%, #0C1D36 100%);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 18px;
+      padding: 24px 20px 18px;
+      text-align: center;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    .start-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      color: #7DD3FC;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .start-title {
+      margin-top: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #F8FAFC;
+      line-height: 1.3;
+    }
+
+    .start-desc {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: #CBD5E1;
+      line-height: 1.5;
+    }
+
+    .btn-start-main {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284C7, #38BDF8);
+      color: #061325;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.32);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-start-main:active {
+      transform: scale(0.97);
+    }
+
+    .btn-start-silent {
+      margin-top: 12px;
+      background: none;
+      border: none;
+      color: #94A3B8;
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
     .app-shell {
       width: 100%;
       max-width: 480px;
@@ -298,6 +390,19 @@
 </head>
 <body>
 
+  <!-- Pop-up Mulai di Tengah Layar -->
+  <div class="start-overlay" id="startOverlay">
+    <div class="start-modal">
+      <span class="start-badge">KeyMotorku</span>
+      <h2 class="start-title">Keterbukaan &amp; Hak Pengguna</h2>
+      <p class="start-desc">
+        Ketuk <b>Mulai</b> untuk membaca penjelasan singkat sambil ditemani panduan suara otomatis.
+      </p>
+      <button type="button" class="btn-start-main" id="btnMulaiAudio">Mulai</button>
+      <button type="button" class="btn-start-silent" id="btnMulaiTanpaSuara">Baca tanpa suara</button>
+    </div>
+  </div>
+
   <div class="app-shell">
     <header class="head-box" id="secIntro">
       <span class="pill-tag">Keterbukaan &amp; Hak Pengguna</span>
@@ -309,9 +414,9 @@
     <div class="audio-guide-bar">
       <div class="audio-guide-head">
         <span class="audio-guide-label">Panduan Suara</span>
-        <span class="audio-guide-status" id="audioStatus">Tekan putar atau ketuk bagian teks</span>
+        <span class="audio-guide-status" id="audioStatus">Siap diputar</span>
       </div>
-      <audio id="disclaimerAudio" controls preload="none">
+      <audio id="disclaimerAudio" controls preload="auto">
         <source src="./audio/disclaimer.mp3" type="audio/mpeg">
         Browser Anda tidak mendukung pemutar audio.
       </audio>
@@ -390,6 +495,9 @@
     const audio = document.getElementById('disclaimerAudio');
     const statusEl = document.getElementById('audioStatus');
     const scrollArea = document.getElementById('scrollArea');
+    const startOverlay = document.getElementById('startOverlay');
+    const btnMulaiAudio = document.getElementById('btnMulaiAudio');
+    const btnMulaiTanpaSuara = document.getElementById('btnMulaiTanpaSuara');
 
     chkSetuju.addEventListener('change', function () {
       btnLanjut.disabled = !chkSetuju.checked;
@@ -443,6 +551,29 @@
         }
       }
 
+      // Aksi Pop-up Mulai
+      function tutupOverlay() {
+        if (startOverlay) startOverlay.classList.add('is-hidden');
+      }
+
+      if (btnMulaiAudio) {
+        btnMulaiAudio.addEventListener('click', function () {
+          tutupOverlay();
+          audio.currentTime = 0;
+          setHighlight(SECTIONS[0]);
+          audio.play().catch(function () {
+            if (statusEl) statusEl.textContent = 'Tekan tombol putar di bawah';
+          });
+        });
+      }
+
+      if (btnMulaiTanpaSuara) {
+        btnMulaiTanpaSuara.addEventListener('click', function () {
+          tutupOverlay();
+          if (statusEl) statusEl.textContent = 'Tekan putar atau ketuk bagian teks';
+        });
+      }
+
       audio.addEventListener('timeupdate', function () {
         const t = audio.currentTime;
         let current = SECTIONS[0];
@@ -457,7 +588,6 @@
         SECTIONS.forEach(function (s) {
           const el = document.getElementById(s.id);
           if (!el) return;
-          // Biarkan kotak persetujuan tetap tersorot jika belum dicentang
           if (s.id === 'secBagian4' && !chkSetuju.checked) {
             el.classList.add('is-reading');
           } else {
@@ -472,7 +602,6 @@
       });
 
       // Ketuk kartu 1, 2, atau 3 untuk langsung melompat ke audio bagian tersebut
-      // (secBagian4 sengaja tidak ikut agar klik kotak centang tidak mengganggu audio)
       SECTIONS.forEach(function (sec) {
         if (sec.id === 'secIntro' || sec.id === 'secBagian4') return;
         const el = document.getElementById(sec.id);
