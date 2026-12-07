@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0B192C">
+  <title>KeyMotorku</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background-color: #0B192C;
+      background-image: radial-gradient(circle at top, #132C4E 0%, #0B192C 72%);
+      color: #F8FAFC;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 24px;
+    }
+
+    .splash-wrap {
+      width: 100%;
+      max-width: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      animation: fadeUp 0.6s ease-out both;
+    }
+
+    .logo-ring {
+      width: 104px;
+      height: 104px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(17, 34, 64, 0.96), rgba(8, 18, 33, 0.96));
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 36px rgba(2, 132, 199, 0.28);
+    }
+
+    .brand-name {
+      margin-top: 22px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #F8FAFC;
+    }
+
+    .brand-name span {
+      color: #38BDF8;
+    }
+
+    .brand-tagline {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #94A3B8;
+      line-height: 1.5;
+    }
+
+    .loader-bar {
+      width: 140px;
+      height: 4px;
+      margin-top: 30px;
+      border-radius: 99px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+
+    .loader-fill {
+      width: 45%;
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #0284C7, #38BDF8, #22C55E);
+      animation: slideLoad 1.2s ease-in-out infinite;
+    }
+
+    .splash-foot {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #64748B;
+      letter-spacing: 0.3px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideLoad {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(250%); }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="splash-wrap">
+    <div class="logo-ring" aria-hidden="true">
+      <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="8" cy="15" r="4.5"></circle>
+        <path d="M11.4 11.8L20 3.2"></path>
+        <path d="M16.5 6.7L19 9.2"></path>
+        <path d="M18.8 4.4L21 6.6"></path>
+        <circle cx="8" cy="15" r="1.4" fill="#22C55E" stroke="none"></circle>
+      </svg>
+    </div>
+
+    <h1 class="brand-name"><span>Key</span>Motorku</h1>
+    <p class="brand-tagline">Kunci Kendali &amp; Riwayat Perawatan Sepeda Motor Anda</p>
+
+    <div class="loader-bar">
+      <div class="loader-fill"></div>
+    </div>
+    <div class="splash-foot" id="splashStatus">Menyiapkan aplikasi...</div>
+  </main>
+
+  <script>
+    (function () {
+      const statusEl = document.getElementById('splashStatus');
+
+      function hasValidSession() {
+        try {
+          const raw = localStorage.getItem('km_session');
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          return Boolean(parsed && parsed.email);
+        } catch (e) {
+          return false;
+        }
+      }
+
+      setTimeout(function () {
+        if (hasValidSession()) {
+          statusEl.textContent = 'Membuka beranda...';
+          window.location.replace('./screenhomeutama.html');
+        } else {
+          statusEl.textContent = 'Memuat informasi & perizinan...';
+          window.location.replace('./disclaimer.html');
+        }
+      }, 1700);
+    })();
+  </script>
+
+</body>
+</html>
